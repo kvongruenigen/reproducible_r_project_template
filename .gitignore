@@ -50,6 +50,7 @@ rsconnect/
 
 # HTML reports
 *.html
+scripts/*.html
 
 # .DS_Store for mac
 .DS_Store
