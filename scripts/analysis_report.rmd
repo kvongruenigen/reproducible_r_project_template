@@ -1,0 +1,345 @@
+---
+title: "Data Analysis"
+author: "YOUR NAME"
+date: "`r Sys.Date()`"
+output:
+  html_document: 
+    theme: flatly
+    toc: true
+    toc_float: true
+    number_sections: true
+    code_folding: show
+    fig_caption: true
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = FALSE)
+knitr::opts_knit$set(root.dir = here::here())
+
+# Clean environment
+rm(list = ls())
+
+# Load libraries
+library(tidyverse) # for data manipulation and visualization
+# Includes dplyr, forcats, ggplot2, readr, stringr, tibble, tidyr, purr, and 
+# lubridate. No need to load them separately, this is a "one and done" package.
+
+library(here) # for reproducible file paths
+
+# Load custom functions
+source(here("R", "functions.R"))
+
+# Set global theme for plotting
+theme_set(theme_minimal(base_size = 14))
+```
+
+> Example to create a reproducible data analysis report using R Markdown. This is a template that you can use for your own projects. Just replace the code and text with your own analysis and insights.
+
+## Introduction
+
+Describe the data generation / study outline
+
+In this example we will use the `airquality` dataset, which contains daily air quality measurements in New York from May to September 1973. The data were obtained from the New York State Department of Conservation (ozone data) and the National Weather Service (meteorological data).
+
+The data set is native to R, you don't need to download anything.
+
+## Data Import
+
+Show relevant data variables and their meaning, i.e., generate a “codebook”
+
+```{r data-import}
+# Load data
+data <- airquality
+
+# Display structure of the data
+str(data)
+```
+
+In the data set are the following variables:
+
+-   `Ozone (numeric)`: Ozone concentration (ppb)
+-   `Solar.R (numeric)`: Solar radiation (lang)
+-   `Wind (numeric)`: Wind speed (mph)
+-   `Temp (numeric)`: Temperature (degrees F)
+-   `Month (numeric)`: Month of the observation (1-12)
+-   `Day (numeric)`: Day of the month (1-31)
+
+## Data Cleaning
+
+Do not modify original data outside of the code, since this is not reproducible. Do the modification within the analysis script, so others and future you know exactly what you did and why.
+
+Here, could be some data cleaning steps, e.g., handling missing values, creating new variables, etc. For example, we can create a new variable that combines the month and day into a single date variable.
+
+```{r date-variable}
+data <- data %>%
+  # Create a new date variable
+  mutate(Date = as.Date(paste(1973, Month, Day, sep = "-")))
+```
+
+Additionally, it would make sense to handle `Month` and `Day` as factors instead of numeric variables, since they represent categorical data.
+
+```{r variable-types}
+data <- data %>%
+  # Convert Month and Day to factors
+  mutate(
+    Month = factor(
+      Month,
+      levels = 5:9,
+      labels = c("May", "June", "July", "August", "September")
+    ), 
+    Day = factor(Day)
+  )
+```
+
+## Exploratory Analysis
+
+Give an overview of the data, distributions, outlier, correlations
+
+```{r exploratory-analysis}
+# Summary statistics
+summary(data)
+
+# Use custom function to describe the data
+create_summary_table(data, group_var = "Month", vars = c("Ozone", "Solar.R", "Wind", "Temp"))
+
+# Histogram of Ozone concentration
+ggplot(data, aes(x = Ozone)) +
+  geom_histogram(binwidth = 10, fill = "skyblue", color = "black")
+
+# Histogram of Temperature
+ggplot(data, aes(x = Temp)) +
+  geom_histogram(binwidth = 5, fill = "salmon", color = "black")
+
+# Histogram of Wind speed
+ggplot(data, aes(x = Wind)) +
+  geom_histogram(binwidth = 1, fill = "lightgreen", color = "black")
+
+# Histogram of Solar Radiation
+ggplot(data, aes(x = Solar.R)) +
+  geom_histogram(binwidth = 20, fill = "lightyellow", color = "black")
+
+# Boxplot of Temperature by Month
+ggplot(data = data, aes(x = factor(Month), y = Temp)) +
+  geom_boxplot() +
+  labs(
+    title = "Temperature by Month",
+    x = "Month",
+    y = "Temperature (degrees F)"
+  )
+
+# Boxplot of Ozone by Month
+ggplot(data = data, aes(x = factor(Month), y = Ozone)) +
+  geom_boxplot() +
+  labs(
+    title = "Ozone Concentration by Month",
+    x = "Month",
+    y = "Ozone Concentration (ppb)"
+  )
+
+# Correlation matrix
+cor(data %>% select(Ozone, Solar.R, Wind, Temp), use = "complete")
+
+# Scatter plot of Ozone vs Temperature
+ggplot(data = data, aes(x = Temp, y = Ozone)) +
+  geom_point() +
+  labs(
+    title = "Ozone Concentration vs Temperature",
+    x = "Temperature (degrees F)",
+    y = "Ozone Concentration (ppb)"
+  )
+```
+
+Now, we can already report our insights from the exploratory data analysis right here. For example, we can say that the Ozone concentration seems to be higher in the summer months (June, July, August) compared to May and September. We can also see that there is a positive correlation between Ozone concentration and Temperature, which suggests that higher temperatures may be associated with higher Ozone levels.
+
+We can even create a table summarizing the means and standard deviations of our variables by month. For a report worthy table, we can use the `kableExtra` package to create a nice formatted table.
+
+```{r summary-table}
+# For this we will use kableExtra package, which we need to load first
+library(kableExtra)
+
+# Create summary table
+summary_table <- data %>%
+  group_by(Month) %>%
+  summarise(
+    mean_ozone = mean(Ozone, na.rm = TRUE),
+    sd_ozone = sd(Ozone, na.rm = TRUE),
+    mean_temp = mean(Temp, na.rm = TRUE),
+    sd_temp = sd(Temp, na.rm = TRUE),
+    mean_wind = mean(Wind, na.rm = TRUE),
+    sd_wind = sd(Wind, na.rm = TRUE),
+    mean_solar = mean(Solar.R, na.rm = TRUE),
+    sd_solar = sd(Solar.R, na.rm = TRUE)
+  ) %>% 
+  
+  # Round the values for better display
+  mutate(across(where(is.numeric), round, 2)) %>% 
+  
+  # Combine mean and sd into a single column for each variable
+  mutate(
+    ozone = paste0(mean_ozone, " ± ", sd_ozone),
+    temp = paste0(  mean_temp, " ± ", sd_temp ),
+    wind = paste0(  mean_wind, " ± ", sd_wind ),
+    solar = paste0(mean_solar, " ± ", sd_solar)
+  ) %>%
+  select(Month, ozone, temp, wind, solar)
+
+# Display summary table
+summary_table %>%
+  kable(
+    caption = "Summary Statistics by Month",
+    col.names = c(
+      "Month",
+      "Ozone",
+      "Temperature",
+      "Wind",
+      "Solar Radiation"
+    )
+  ) %>% 
+  kable_styling(full_width = FALSE, position = "center")
+```
+
+## Statistical Models
+
+Describe the research question clearly and what is included in the model (and why).
+
+In our example, we want to investigate the relationship between Ozone concentration and Temperature, while controlling for Wind and Solar Radiation. We can fit a linear regression model to examine this relationship.
+
+```{r linear-model}
+# Fit linear model
+model <- lm(Ozone ~ Temp + Wind + Solar.R, data = data)
+
+# Display model summary
+summary(model)
+```
+
+If we want a more polished summary of the model, we can use the `broom` package to tidy the model output and create a nice table.
+
+```{r model-summary}
+library(broom)
+
+# Tidy model output
+model_summary <- tidy(model) %>%
+  mutate(
+    estimate = round(estimate, 2),
+    std.error = round(std.error, 2),
+    statistic = round(statistic, 2),
+    p.value = round(p.value, 4)
+  )
+
+# Display model summary table
+model_summary %>%
+  kable(
+    caption = "Linear Regression Model Summary",
+    col.names = c(
+      "Term",
+      "Estimate",
+      "Std. Error",
+      "t value",
+      "p value"
+    )
+  ) %>%
+  kable_styling(full_width = FALSE, position = "center")
+```
+
+## Figures
+
+Create figures in a reproducible fashion with a clear name in a designed place. Use specific plot names and save them in the `figures` directory.
+
+Here, we can create a scatter plot of Ozone concentration vs Temperature, and save it as a figure.
+
+```{r save-figures}
+# Create scatter plot
+scatter_plot <- 
+  ggplot(data = data, aes(x = Temp, y = Ozone)) +
+  geom_point() +
+  labs(
+    title = "Ozone Concentration vs Temperature",
+    x = "Temperature (degrees F)",
+    y = "Ozone Concentration (ppb)"
+  )
+
+# Save figure
+ggsave(
+  "figures/ozone_temp_scatter.png",
+  plot = scatter_plot,
+  width = 8,
+  height = 6,
+  dpi = 300
+)
+```
+
+We could also create a plot showing our insights from the model, for example, a plot showing the predicted Ozone concentration based on the fitted model.
+
+```{r model-plot}
+# Create new data for predictions
+new_data <- data.frame(
+  Temp = seq(min(data$Temp, na.rm = TRUE), max(data$Temp,
+    na.rm = TRUE
+  ), length.out = 100),
+  Wind = mean(data$Wind, na.rm = TRUE),
+  Solar.R = mean(data$Solar.R, na.rm = TRUE)
+)
+
+# Get predictions from the model
+new_data$Ozone <- predict(model, newdata = new_data)
+
+# Create plot of predicted Ozone concentration vs Temperature
+model_plot <- ggplot(new_data, aes(x = Temp, y = Ozone)) +
+  geom_line(color = "blue") +
+  geom_point(data = data, aes(x = Temp, y = Ozone), color = "red", alpha = 0.5) +
+  labs(
+    title = "Predicted Ozone Concentration vs Temperature",
+    x = "Temperature (degrees F)",
+    y = "Predicted Ozone Concentration (ppb)"
+  )
+
+# Save model plot
+ggsave(
+  "figures/predicted_ozone_temp.png",
+  plot = model_plot,
+  width = 8,
+  height = 6,
+  dpi = 300
+)
+
+# Show plot in report
+model_plot
+```
+
+## Results
+
+Short write-up about the insights of the data analysis and what is to be concluded from it.
+
+From our analysis, we found that there is a significant positive relationship between Temperature and Ozone concentration, even after controlling for Wind and Solar Radiation. This suggests that higher temperatures are associated with higher Ozone levels. Additionally, we observed that Ozone concentrations tend to be higher in the summer months (June, July, August) compared to May and September. These findings are consistent with the known behavior of Ozone formation, which is influenced by temperature and sunlight.
+
+## Reporting
+
+When you are satisfied with your analysis, you can generate a report by clicking the **Knit** button in RStudio. This will create a document in the same folder as the script. The output fil, in our case an HTML file, includes all of your code, results, and narrative text. You can share this report with others, and they can reproduce your analysis by running the code in the report.
+
+Other output formats include PDF and Word documents, which can be specified in the YAML header at the top of the R Markdown file. For example, to create a PDF report, you would change the output to `pdf_document`:
+
+``` yaml
+output: pdf_document
+```
+
+## Tracking with Git
+
+Optimally, you should also track your analysis with Git, which allows you to keep a history of changes to your code and collaborate with others. You can initialize a Git repository in your project folder and commit your changes regularly. This way, you can easily revert to previous versions of your code if needed, and share your work with others through platforms like [GitHub](https://www.github.com/) or [GitLab](https://about.gitlab.com/).
+
+Here are some basic Git commands you can use when using the terminal:
+
+``` bash
+# Initialize a Git repository
+git init
+
+# Add files to staging area
+git add .
+
+# Commit changes with a message
+git commit -m "Initial commit of data analysis"
+
+# Push changes to remote repository (e.g., GitHub)
+git push origin main
+```
+
+Otherwise GitHub Desktop is a user-friendly interface for managing Git repositories without using the command line. You can download it from <https://desktop.github.com/> and follow the instructions to set up your repository and manage your commits and branches visually.
