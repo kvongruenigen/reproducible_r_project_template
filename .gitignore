@@ -48,6 +48,9 @@ po/*~
 # RStudio Connect folder
 rsconnect/
 
+# HTML reports
+*.html
+
 # .DS_Store for mac
 .DS_Store
 */.DS_Store
