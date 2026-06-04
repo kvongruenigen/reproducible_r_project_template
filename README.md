@@ -52,8 +52,8 @@ If you can’t reproduce it by running the code → it doesn’t exist.
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/yourusername/high-altitude-study.git
-cd high-altitude-study
+git clone https://github.com/kvongruenigen/reproducible_r_project_template.git
+cd reproducible_r_project_template
 ```
 
 ### 2. Open in RStudio
@@ -154,3 +154,24 @@ git push # share your changes
 - Keep scripts modular (no copy-paste chaos)
 
 ---
+
+# README template
+
+# Project Title
+
+## Objective
+
+Describe the project.
+
+## Data
+
+Data sources.
+
+## Reproducibility
+
+Restore packages:
+
+```r
+renv::restore()
+```
+

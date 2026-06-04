@@ -9,6 +9,10 @@
 # User-specific files
 .Ruserdata
 
+# renv
+renv/library/
+renv/staging/
+
 # Example code in package build process
 *-Ex.R
 
@@ -47,6 +51,9 @@ po/*~
 
 # RStudio Connect folder
 rsconnect/
+
+# Protect raw data (might be sensitive or big)
+data/raw/
 
 # HTML reports
 *.html
