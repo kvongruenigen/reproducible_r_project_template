@@ -1,0 +1,8 @@
+project:
+  output-dir: output/reports
+
+format:
+  html:
+    toc: true
+    code-fold: true
+    theme: cosmo

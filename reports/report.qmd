@@ -1,0 +1,79 @@
+---
+title: "Example Analysis Report"
+author: "Your Name"
+date: today
+format:
+  html:
+    toc: true
+    number-sections: true
+    code-fold: true
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+```{r}
+library(tidyverse)
+library(here)
+
+data <- read_csv(here("data", "processed", "example_data.csv")) 
+```
+# Overview
+
+This report demonstrates the recommended structure for reproducible analyses.
+
+The report was generated on:
+
+```{r}
+Sys.time()
+```
+
+# Data Summary
+
+The dataset contains:
+
+```{r}
+glue::glue("{nrow(data)} observations and {ncol(data)} variables.") 
+```
+
+```{r} 
+summary(data) 
+```
+
+# Descriptive Statistics
+
+```{r}
+summary_table <- data %>%
+  summarise(across(where(is.numeric), list(mean = mean, sd = sd), na.rm = TRUE))
+summary_table
+```
+
+# Visualization
+
+```{r}
+#| label: fig-example-scatter
+#| fig-cap: "Relationship between x and y."  
+
+ggplot(
+    data, 
+    aes(x, y)
+  ) +
+  geom_point() +
+  geom_smooth(method = "lm")
+
+```
+
+Figure @fig-example-scatter shows the relationship between the two variables.
+
+# Simple Model
+```{r}
+model <- lm(y ~ x, data = data)
+broom::tidy(model) 
+```
+
+
+# Session Information
+```{r}
+sessionInfo() 
+```
