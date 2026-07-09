@@ -53,7 +53,8 @@ po/*~
 rsconnect/
 
 # Protect raw data (might be sensitive or big)
-data/raw/
+data/raw/*
+!data/raw/.gitkeep
 
 # HTML reports
 *.html
@@ -62,3 +63,13 @@ scripts/*.html
 # .DS_Store for mac
 .DS_Store
 */.DS_Store
+# targets pipeline state
+_targets/
+
+# Generated outputs
+output/
+outputs/
+figures/*
+!figures/.gitkeep
+data/processed/*
+!data/processed/.gitkeep

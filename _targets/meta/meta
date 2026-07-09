@@ -1,2 +1,0 @@
-name|type|data|command|depend|seed|path|time|size|bytes|format|repository|iteration|parent|children|seconds|warnings|error
-raw_data|stem||d8a179507196970e|2c530c1562a7fbd1|-1101284392||t20608.4029272081s||0|rds|local|vector|||0.58||data/raw/data.csv does not exist in current working directory: /Users/kayvongrunigen/Work/Presentations/reproducibility-workshop/reproducible_r_project_template.
